@@ -39,7 +39,7 @@ const Sidebar = () => {
           </li>
           {isLoggedIn && (
             <>
-              <li>
+               <li>
                 <Link to="/admin" className="block px-3 py-2 rounded hover:bg-gray-200 font-semibold text-blue-700">Admin dashboard</Link>
               </li>
               <li>

@@ -78,3 +78,92 @@ exports.updateNonGazettedStatus = async (req, res) => {
     res.status(500).json({ message: 'Server error' });
   }
 };
+
+// Admin-only status update functions
+exports.adminUpdateGazettedStatus = async (req, res) => {
+  const { applicationId, status, adminId, password } = req.body;
+  
+  try {
+    // Verify admin credentials
+    const Admin = require('../models/Admin');
+    const bcrypt = require('bcryptjs');
+    
+    const admin = await Admin.findOne({ adminId, isActive: true });
+    if (!admin) {
+      return res.status(401).json({ message: 'Invalid admin credentials' });
+    }
+
+    const isMatch = await bcrypt.compare(password, admin.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Invalid admin credentials' });
+    }
+
+    // Update status
+    const updated = await Gazetted.findOneAndUpdate(
+      { applicationId },
+      { 
+        status,
+        lastUpdatedBy: adminId,
+        lastUpdatedAt: new Date()
+      },
+      { new: true }
+    );
+    
+    if (!updated) {
+      return res.status(404).json({ message: 'Application not found' });
+    }
+    
+    res.json({ 
+      message: 'Status updated successfully',
+      updatedRecord: updated,
+      updatedBy: adminId
+    });
+  } catch (err) {
+    console.error('Admin update gazetted status error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};
+
+exports.adminUpdateNonGazettedStatus = async (req, res) => {
+  const { applicationId, status, adminId, password } = req.body;
+  
+  try {
+    // Verify admin credentials
+    const Admin = require('../models/Admin');
+    const bcrypt = require('bcryptjs');
+    
+    const admin = await Admin.findOne({ adminId, isActive: true });
+    if (!admin) {
+      return res.status(401).json({ message: 'Invalid admin credentials' });
+    }
+
+    const isMatch = await bcrypt.compare(password, admin.password);
+    if (!isMatch) {
+      return res.status(401).json({ message: 'Invalid admin credentials' });
+    }
+
+    // Update status
+    const updated = await NonGazetted.findOneAndUpdate(
+      { applicationId },
+      { 
+        status,
+        lastUpdatedBy: adminId,
+        lastUpdatedAt: new Date()
+      },
+      { new: true }
+    );
+    
+    if (!updated) {
+      return res.status(404).json({ message: 'Application not found' });
+    }
+    
+    res.json({ 
+      message: 'Status updated successfully',
+      updatedRecord: updated,
+      updatedBy: adminId
+    });
+  } catch (err) {
+    console.error('Admin update non-gazetted status error:', err);
+    res.status(500).json({ message: 'Server error' });
+  }
+};

@@ -7,6 +7,7 @@ const connectDB = require('./config/db');
 const statusRoutes = require('./routes/statusRoutes');
 const gazettedRoutes = require('./routes/gazettedRoutes');
 const userRoutes = require('./routes/userRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 
@@ -30,9 +31,10 @@ const ngRoutes = require('./routes/ngRoutes');
 app.use('/api/ng', ngRoutes);
 app.use('/api/gazetted', gazettedRoutes);
 app.use('/api/user', userRoutes);
+app.use('/api/admin', adminRoutes);
 
 // Connect to MongoDB
 connectDB();
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+app.listen(PORT, () => console.log(`Server is running on ${PORT} 🚀`));
